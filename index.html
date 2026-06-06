@@ -219,6 +219,32 @@ header{background:var(--white);border-bottom:2px solid var(--border);box-shadow:
 @keyframes confettiFall{0%{transform:translateY(-30px) rotate(0deg) scale(1);opacity:1}100%{transform:translateY(110vh) rotate(540deg) scale(.5);opacity:0}}
 ::-webkit-scrollbar{width:4px}
 ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* ===== GIFT TOGGLE ===== */
+.gift-toggle-btn{flex:1;padding:10px;border-radius:12px;border:none;background:transparent;color:var(--text2);font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;transition:all .15s}
+.gift-toggle-btn.active{background:var(--ac);color:white;box-shadow:0 2px 8px rgba(78,205,230,.3)}
+
+/* ===== DARK GACHA ===== */
+.dark-rarity-block{background:var(--bg);border:2px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px}
+.dark-rarity-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.dark-rarity-badge{font-family:'Nunito',sans-serif;font-weight:900;font-size:13px;padding:4px 12px;border-radius:20px;color:white}
+.dark-rate-input{width:68px;background:var(--white);border:2px solid var(--border);border-radius:10px;color:var(--text);font-family:'Nunito',sans-serif;font-size:14px;font-weight:900;padding:6px 8px;text-align:center;outline:none;transition:border-color .15s}
+.dark-rate-input:focus{border-color:var(--ac)}
+.dark-rate-label{font-size:12px;font-weight:900;color:var(--text2)}
+.dark-items-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.dark-item-wrap{display:flex;align-items:center;gap:4px}
+.dark-item-input{width:90px;background:var(--white);border:2px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit;font-size:12px;font-weight:700;padding:6px 8px;outline:none;transition:border-color .15s}
+.dark-item-input:focus{border-color:var(--ac)}
+.dark-item-del{background:transparent;border:none;color:var(--text2);font-size:14px;cursor:pointer;padding:2px 4px;flex-shrink:0}
+.dark-add-item-btn{background:var(--ac-light);border:2px solid var(--border);color:var(--ac-dark);font-family:inherit;font-size:11px;font-weight:900;padding:6px 10px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.dark-result-card{background:var(--white);border:2px solid var(--border);border-radius:14px;padding:9px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;box-shadow:var(--shadow)}
+.dark-result-rarity{font-family:'Nunito',sans-serif;font-weight:900;font-size:11px;padding:2px 8px;border-radius:10px;color:white;margin-bottom:2px}
+.dark-result-name{font-size:12px;font-weight:900;line-height:1.2;word-break:break-all}
+.dark-result-count{font-family:'Nunito',sans-serif;font-weight:900;font-size:11px;color:var(--ac-dark);background:var(--ac-light);border-radius:8px;padding:1px 7px}
+.dark-hist-item{background:var(--bg);border-radius:10px;padding:8px 11px;margin-bottom:6px;font-size:12px;font-weight:700}
+.dark-hist-meta{display:flex;justify-content:space-between;margin-bottom:5px;font-size:10px;color:var(--text2);font-weight:900}
+.dark-hist-tags{display:flex;flex-wrap:wrap;gap:4px}
+.dark-hist-tag{font-size:11px;font-weight:900;padding:2px 8px;border-radius:8px;color:white}
 </style>
 </head>
 <body>
@@ -332,6 +358,10 @@ header{background:var(--white);border-bottom:2px solid var(--border);box-shadow:
 
     <!-- ギフト -->
     <div class="page" id="page-gift">
+      <div style="display:flex;gap:6px;margin-bottom:12px;background:var(--white);border:2px solid var(--border);border-radius:16px;padding:5px;box-shadow:var(--shadow)">
+        <button id="toggle-full" class="gift-toggle-btn active" onclick="switchGiftMode('full')">🎁 全ギフト耐久</button>
+        <button id="toggle-petit" class="gift-toggle-btn" onclick="switchGiftMode('petit')">💎 プチギフト耐久</button>
+      </div>
       <div id="gift-content"></div>
     </div>
 
@@ -363,9 +393,54 @@ header{background:var(--white);border-bottom:2px solid var(--border);box-shadow:
           </div>
         </div>
         <div class="card" id="gacha-history-card" style="display:none">
-          <div class="card-label">📋 履歴</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px">
+            <div class="card-label" style="margin-bottom:0">📋 履歴</div>
+            <button class="reset-btn" onclick="clearGachaHistory()">履歴クリア</button>
+          </div>
           <div id="history-list"></div>
         </div>
+      </div>
+    </div>
+
+    <!-- 闇ガチャ -->
+    <div class="page" id="page-dark">
+      <div class="gacha-wrap">
+
+        <!-- レアリティ設定 -->
+        <div class="card">
+          <div class="card-label">⚙️ レアリティ設定（確率・アイテム）</div>
+          <div id="dark-rarity-settings"></div>
+          <div style="margin-top:10px;font-size:11px;font-weight:900;color:var(--text2)" id="dark-rate-warn"></div>
+        </div>
+
+        <!-- 回数ボタン -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <button class="gacha-btn" style="padding:14px;font-size:15px" onclick="doDarkGacha(1)">🌑 1回引く</button>
+          <button class="gacha-btn" style="padding:14px;font-size:15px" onclick="doDarkGacha(10)">🌑 10連</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input type="number" id="dark-custom-num" value="32" min="1" max="5000" style="flex:1;background:var(--bg);border:2px solid var(--border);border-radius:12px;color:var(--text);font-family:'Nunito',sans-serif;font-size:16px;font-weight:900;padding:12px;text-align:center;outline:none">
+          <button class="gacha-btn" style="flex:2;padding:14px;font-size:15px" onclick="doDarkGachaCustom()">🌑 任意回数</button>
+        </div>
+
+        <!-- 結果表示 -->
+        <div class="card" id="dark-result-card" style="display:none">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+            <div class="card-label" style="margin-bottom:0">✨ 結果</div>
+            <div id="dark-result-summary" style="font-size:11px;font-weight:900;color:var(--text2)"></div>
+          </div>
+          <div id="dark-result-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:7px"></div>
+        </div>
+
+        <!-- 履歴 -->
+        <div class="card" id="dark-history-card" style="display:none">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px">
+            <div class="card-label" style="margin-bottom:0">📋 ガチャ履歴</div>
+            <button class="reset-btn" onclick="clearDarkHistory()">履歴クリア</button>
+          </div>
+          <div id="dark-history-list"></div>
+        </div>
+
       </div>
     </div>
 
@@ -403,12 +478,67 @@ const GIFTS={
   'LOVE':{color:'#ff5c6a',bg:'#fff0f2',items:['好物','ハート','かわいい','照れ','キャーッ！','あざとい','かわぼ','呼んだ？','ハート(大)','すこっていい？','嫁に来ないか…？','ズキューン！','唐突な愛','ウインクタイム','すこ','かわいい！3000Pt','尊い','なでなで','大好き','あふれる想い']},
 };
 
+
+// ===== PETIT GIFTS DATA =====
+const PETIT_GIFTS={
+  '1pt':{color:'#ff6eb4',bg:'#fff0f8',items:['うんうん','なるほど','わかる','わからん','爆笑','号泣','考え中','好物']},
+  '5pt':{color:'#5b9fff',bg:'#f0f6ff',items:[
+    'はろー！','ようこそ','おつかれさま','おはよう','こんばんは','バイバイ','キリおめ','ナイギフ',
+    'ナイス','ふ〜ん','・・・','？','！？','もういっかい！','ハート','ありがとう！',
+    'かわいい','やだ','ダウト','www','草','ざわざわ','神','キャンディ',
+    'サァーー','ナムナム','ヒエッ','ばぁ。','ちょっと','むっちゃ','もっと','完全燃焼',
+    '激熱','まぶしい','エナジードリンク','世界一','祭うちわ','えぐぐ','すごい','すばら',
+    'たのしみ','ええやん','天才か！？','最強','照れ','かしこ','はなまる','スリスリ',
+    '拍手','エモい','サイリウム虹','チルい','厨二病','アフロしらす','アンコール','ヘドバン',
+    '炎','100点','握手','ハイ！','助かる','クラッカー','良さそう','クローバー',
+    'ドリンク','ぴえん','バラ','おかえり','おやすみ','サイリウムオレンジ','サイリウムピンク','サイリウム白',
+    'サイリウム紫','サイリウム緑','サイリウム赤','サイリウム青','サイリウム黄色','サイリウム黄緑','サイリウム黒','いってきます',
+    'いってらっしゃい','いらっしゃい','おじゃまします','非常口','ただいま','やってる？','らっしゃっせぃ！','初見さんヤッホー',
+    '尊','ふぅー！！','キャーッ！','おいしいやつ！','おかわり','満腹','空腹','ビタミン不足',
+    'ごっつぁんです','じゅるり','そんなバナナ','メシウマ','かっこいい','イケボ','オサレ','クール',
+    'アニキ〜！','仰せのままに','漢','鉄アレイ','いえーい！(ホシーカ)','うむうむ(ふくちゃ)','きゅるん(ユラミィ)','ごろごろ(ねこころ)',
+    'ぺこぺこ(つむまる)','ヤッホー(さばぱん)','あわわ','しおしお','ぽかぽか','やばーい','ウケる','ヒャッホー！',
+    '遅れた!!','いつもので','かー','つー','一体感','乗りなッ！','降りろー','しーっ',
+    'はてー？','やれやれ','ドッ','ごはん','すぐ戻る！','トイレ','フロリダ','しごもど',
+    'ちょい落ち','サラダバー','スッ','かぷかぷ','こらえ笑い','ブフォッ','微笑','真顔',
+    '草(植物)','えへへ','おもしろー','ガハハ','ズコー','座布団','うぐぅ...','ガクブル',
+    'ビクッ!?','ファイティン','???','あざとい','おもしれーやつ','沼','かわば','癒し〜',
+    '耳が幸せ','鳥肌注意','はぁい...','ふんふん...','すやぁ...','おねが〜い','ばぁぁ','ぷんぷん',
+    'ふぉっふぉっ','やりおる','よかろう','あとは頼んだ','おねぎします。','まかセロリ','ドヤッ','呼んだ？',
+    'メンタルブレイク','いっくよー！','ばぁ','ばぁぁぁ','ヒソヒソ','ポカーン','閃き','のど飴',
+    '休んで！','寝て！','食べて！','充電中','残量100%','残量1%','ふひひ...','グー',
+    'チョキ','パー','ドラムロール','ご乱心','コッ☆','プチ模卓','ダジャレ警察','逆にね',
+    'ほこり','もやし','キタコレ','ンジャメナ',
+    'Thank youさばぱん','Thank youしらす','Thank youつむまる','Thank youねこころ',
+    'Thank youふくちゃ','Thank youホシーカ','Thank youユラミィ','またまたぁ',
+    'んなアホな','ニヤリ','話聞こか？'
+  ]},
+  '10pt':{color:'#3dcc7a',bg:'#f0fff6',items:[
+    'シャキーン！','キラキラ','アチッ','...つむっ！',
+    'チャージっ！','ひんやりタイム','...どれ？','はらだいこ',
+    'ぴたんぴたん','わいわい','ノリノリ','からの〜？',
+    'へぇ','黒歴史','フラグ','画伯降臨',
+    '精神降臨','ほんまや','平成','昭和',
+    '江戸','おかん','ふりふり'
+  ]},
+};
+
 // ===== STATE =====
 const state={
   pref:new Set(), star:new Set(), mbti:new Set(),
   gift:Object.fromEntries(Object.keys(GIFTS).map(k=>[k,new Set()])),
+  petitGift:Object.fromEntries(Object.keys(PETIT_GIFTS).map(k=>[k,new Set()])),
+  giftMode:'full',
   counters:[], gachaHistory:[],
+  darkItems:{N:[],R:[],SR:[],SSR:[],UR:[]},
+  darkRates:{N:70,R:20,SR:7,SSR:2,UR:1},
+  darkHistory:[],
 };
+
+// ===== SANITIZE (XSS対策) =====
+function esc(str){
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
 
 // ===== COLOR =====
 const PRESETS=['#4ecde6','#ff6eb4','#a06aff','#3dcc7a','#ff8c42','#ffca3a','#ff5c6a','#5b9fff','#e060c0','#00b894'];
@@ -458,6 +588,7 @@ const TABS=[
   {id:'gift',label:'ギフト',icon:'🎁'},
   {id:'counter',label:'カウンター',icon:'🚪'},
   {id:'gacha',label:'企画ガチャ',icon:'🎲'},
+  {id:'dark',label:'闇ガチャ',icon:'🌑'},
 ];
 function initTabs(){
   const tc=document.getElementById('tabs');
@@ -736,7 +867,7 @@ function renderCounterList(){
     card.className='counter-item-card';
     card.innerHTML=`
       <div class="counter-item-top">
-        <input class="counter-item-name" type="text" value="${c.name}" oninput="state.counters.find(x=>x.id===${c.id}).name=this.value">
+        <input class="counter-item-name" type="text" value="${esc(c.name)}" oninput="state.counters.find(x=>x.id===${c.id}).name=this.value">
         <button class="counter-item-del" onclick="removeCounter(${c.id})">✕</button>
         <button class="reset-btn" onclick="resetCounterVal(${c.id})">リセット</button>
       </div>
@@ -791,12 +922,21 @@ function doGacha(){
   const lines=document.getElementById('gacha-input').value.split('\n').filter(l=>l.trim());
   if(!lines.length)return;
   const pick=lines[Math.floor(Math.random()*lines.length)];
-  document.getElementById('gacha-result').innerHTML=`<div class="gacha-result-label">✨ 今回の企画</div><div class="gacha-result-text">${pick}</div>`;
+  document.getElementById('gacha-result').innerHTML=`<div class="gacha-result-label">✨ 今回の企画</div><div class="gacha-result-text">${esc(pick)}</div>`;
   state.gachaHistory.unshift(pick);
   const card=document.getElementById('gacha-history-card');
   const list=document.getElementById('history-list');
   card.style.display='block';
   list.innerHTML=state.gachaHistory.slice(0,20).map((h,i)=>`<div class="hist-item"><span>${h}</span><span class="hist-num">#${state.gachaHistory.length-i}</span></div>`).join('');
+}
+
+// ===== GACHA HISTORY CLEAR =====
+function clearGachaHistory(){
+  showConfirm('ガチャ履歴をクリアしますか？',()=>{
+    state.gachaHistory=[];
+    document.getElementById('gacha-history-card').style.display='none';
+    document.getElementById('history-list').innerHTML='';
+  });
 }
 
 // ===== TWEET =====
@@ -822,15 +962,24 @@ function buildTweetText(hashtag){
   const mbtiRem=MBTI_LIST.filter((_,i)=>!state.mbti.has(i)).map(m=>m.c);
   lines.push(`🧠 MBTI ${mbtiDone}/${mbtiTotal}`);
   if(mbtiRem.length>0&&mbtiRem.length<=4)lines.push(`残り：${mbtiRem.join(' ')}`);
-  // ギフト
-  const giftTotal=Object.values(GIFTS).reduce((s,g)=>s+g.items.length,0);
-  const giftDone=Object.values(state.gift).reduce((s,st)=>s+st.size,0);
-  lines.push(`🎁 全ギフト ${giftDone}/${giftTotal}`);
-  // 残りギフト（カテゴリ別に残り1〜2個なら表示）
-  Object.entries(GIFTS).forEach(([cat,data])=>{
-    const rem=data.items.filter((_,i)=>!state.gift[cat].has(i));
-    if(rem.length>0&&rem.length<=2)lines.push(`残り[${cat}]：${rem.join(' ')}`);
-  });
+  // ギフト（モードに応じて切り替え）
+  if(state.giftMode==='full'){
+    const giftTotal=Object.values(GIFTS).reduce((s,g)=>s+g.items.length,0);
+    const giftDone=Object.values(state.gift).reduce((s,st)=>s+st.size,0);
+    lines.push(`🎁 全ギフト耐久 ${giftDone}/${giftTotal}`);
+    Object.entries(GIFTS).forEach(([cat,data])=>{
+      const rem=data.items.filter((_,i)=>!state.gift[cat].has(i));
+      if(rem.length>0&&rem.length<=2)lines.push(`残り[${cat}]：${rem.join(' ')}`);
+    });
+  } else {
+    const pgTotal=Object.values(PETIT_GIFTS).reduce((s,g)=>s+g.items.length,0);
+    const pgDone=Object.values(state.petitGift).reduce((s,st)=>s+st.size,0);
+    lines.push(`💎 プチギフト耐久 ${pgDone}/${pgTotal}`);
+    Object.entries(PETIT_GIFTS).forEach(([cat,data])=>{
+      const rem=data.items.filter((_,i)=>!state.petitGift[cat].has(i));
+      if(rem.length>0&&rem.length<=2)lines.push(`残り[${cat}]：${rem.join(' ')}`);
+    });
+  }
   lines.push('');
   lines.push(hashtag||'#IRIAM #IRIAMライバー');
   return lines.join('\n');
@@ -872,6 +1021,204 @@ function celebrate(){
   }
 }
 
+// ===== GIFT MODE TOGGLE =====
+function switchGiftMode(mode){
+  state.giftMode=mode;
+  document.getElementById('toggle-full').classList.toggle('active',mode==='full');
+  document.getElementById('toggle-petit').classList.toggle('active',mode==='petit');
+  if(mode==='full') rebuildGifts();
+  else rebuildPetitGifts();
+}
+
+// ===== PETIT GIFT BUILD =====
+function rebuildPetitGifts(){
+  const c=document.getElementById('gift-content');
+  const total=Object.values(PETIT_GIFTS).reduce((s,g)=>s+g.items.length,0);
+  c.innerHTML=`<div class="page-head" style="margin-bottom:12px"><div class="page-head-top"><div class="page-title">💎 プチギフト耐久</div><button class="reset-btn" onclick="resetPetitAll()">全リセット</button></div><div class="prog-row"><div class="prog-text" id="prog-text-petit-all"><span>0</span> / ${total}</div><div id="done-petit-all"></div></div><div class="prog-bar-wrap"><div class="prog-bar" id="bar-petit-all" style="width:0%"></div></div></div>`;
+  Object.entries(PETIT_GIFTS).forEach(([cat,data])=>{
+    const card=document.createElement('div');
+    card.className='gift-cat-card';
+    card.innerHTML=`<div class="gift-cat-head"><div style="display:flex;align-items:center;gap:8px"><span class="cat-pill" style="background:${data.bg};color:${data.color};border:2px solid ${data.color}44">${cat}</span><span class="cat-count" id="petit-cat-count-${cat}">0 / ${data.items.length}</span></div><button class="reset-btn" onclick="resetPetitCat('${cat}')">リセット</button></div><div class="prog-bar-wrap" style="margin-bottom:9px"><div class="prog-bar" id="bar-petit-${cat}" style="background:${data.color};width:0%"></div></div>`;
+    const grid=document.createElement('div');
+    grid.className='gift-grid-inner';
+    data.items.forEach((item,i)=>{
+      const el=document.createElement('div');
+      const chk=state.petitGift[cat].has(i);
+      el.className='check-item'+(chk?' checked':'');
+      if(chk){el.style.borderColor=data.color;el.style.background=data.bg;}
+      el.innerHTML=`<div class="cb" style="${chk?`background:${data.color};border-color:${data.color};color:white`:''}">${chk?'✓':''}</div><div class="cl">${item}</div>`;
+      el.onclick=()=>{
+        const on=state.petitGift[cat].has(i);
+        const cb=el.querySelector('.cb');
+        if(on){state.petitGift[cat].delete(i);el.classList.remove('checked');el.style.borderColor='';el.style.background='';cb.style.cssText='';cb.textContent='';}
+        else{state.petitGift[cat].add(i);el.classList.add('checked');el.style.borderColor=data.color;el.style.background=data.bg;cb.style.cssText=`background:${data.color};border-color:${data.color};color:white`;cb.textContent='✓';}
+        updatePetitCat(cat);updatePetitAll();
+      };
+      grid.appendChild(el);
+    });
+    card.appendChild(grid);
+    c.appendChild(card);
+    updatePetitCat(cat);
+  });
+  updatePetitAll();
+}
+function updatePetitCat(cat){
+  const count=state.petitGift[cat].size,total=PETIT_GIFTS[cat].items.length;
+  const el=document.getElementById('petit-cat-count-'+cat);
+  const bar=document.getElementById('bar-petit-'+cat);
+  if(el){el.textContent=`${count} / ${total}`;el.className='cat-count'+(count===total?' done':'');}
+  if(bar)bar.style.width=(count/total*100)+'%';
+}
+function updatePetitAll(){
+  const total=Object.values(PETIT_GIFTS).reduce((s,g)=>s+g.items.length,0);
+  const count=Object.values(state.petitGift).reduce((s,st)=>s+st.size,0);
+  const bar=document.getElementById('bar-petit-all');
+  const pt=document.getElementById('prog-text-petit-all');
+  const dn=document.getElementById('done-petit-all');
+  if(bar)bar.style.width=(count/total*100)+'%';
+  if(pt){pt.innerHTML=`<span>${count}</span> / ${total}`;pt.className='prog-text'+(count===total?' done':'');}
+  if(dn)dn.innerHTML=(count===total&&total>0)?'<span class="done-badge">🎉 コンプリート！</span>':'';
+  if(count===total&&total>0)celebrate();
+}
+function resetPetitCat(cat){
+  showConfirm(`「${cat}」をリセットしますか？`,()=>{
+    state.petitGift[cat].clear();
+    rebuildPetitGifts();
+  });
+}
+function resetPetitAll(){
+  showConfirm('全プチギフトをリセットしますか？',()=>{
+    Object.keys(state.petitGift).forEach(k=>state.petitGift[k].clear());
+    rebuildPetitGifts();
+  });
+}
+
+// ===== DARK GACHA =====
+const DARK_RARITY_COLORS={N:'#7a8fa6',R:'#3dcc7a',SR:'#5b9fff',SSR:'#ff8c42',UR:'#ff5c6a'};
+const DARK_RARITY_ORDER=['N','R','SR','SSR','UR'];
+function buildDarkSettings(){
+  const wrap=document.getElementById('dark-rarity-settings');
+  wrap.innerHTML='';
+  DARK_RARITY_ORDER.forEach(rar=>{
+    const block=document.createElement('div');
+    block.className='dark-rarity-block';
+    block.id=`dark-block-${rar}`;
+    const itemsHtml=state.darkItems[rar].map((v,i)=>`<div class="dark-item-wrap"><input class="dark-item-input" type="text" value="${esc(v)}" placeholder="アイテム名" oninput="state.darkItems['${rar}'][${i}]=this.value"><button class="dark-item-del" onclick="removeDarkItem('${rar}',${i})">✕</button></div>`).join('');
+    // Fill up to 5 empty slots if fewer items
+    const empties=Math.max(0,5-state.darkItems[rar].length);
+    const emptyHtml=Array.from({length:empties},(_,j)=>`<div class="dark-item-wrap"><input class="dark-item-input" type="text" placeholder="アイテム名" oninput="addDarkItemInline('${rar}',this)"></div>`).join('');
+    block.innerHTML=`<div class="dark-rarity-head"><span class="dark-rarity-badge" style="background:${DARK_RARITY_COLORS[rar]}">${rar}</span><span class="dark-rate-label">確率</span><input class="dark-rate-input" type="number" id="dark-rate-${rar}" value="${state.darkRates[rar]}" min="0" max="100" step="0.1" oninput="updateDarkRate('${rar}',this.value)"><span class="dark-rate-label">%</span></div><div class="dark-items-grid" id="dark-items-${rar}">${itemsHtml}${emptyHtml}<button class="dark-add-item-btn" onclick="addDarkItem('${rar}')">＋ 追加</button></div>`;
+    wrap.appendChild(block);
+  });
+  updateDarkRateWarn();
+}
+function addDarkItemInline(rar,input){
+  const val=input.value.trim();
+  if(!val)return;
+  state.darkItems[rar].push(val);
+  // UIを再構築してインデックスズレを防ぐ
+  buildDarkSettings();
+}
+function addDarkItem(rar){
+  state.darkItems[rar].push('');
+  buildDarkSettings();
+}
+function removeDarkItem(rar,idx){
+  state.darkItems[rar].splice(idx,1);
+  buildDarkSettings();
+}
+function updateDarkRate(rar,val){
+  state.darkRates[rar]=parseFloat(val)||0;
+  updateDarkRateWarn();
+}
+function updateDarkRateWarn(){
+  const total=DARK_RARITY_ORDER.reduce((s,r)=>s+(parseFloat(document.getElementById('dark-rate-'+r)?.value)||state.darkRates[r]),0);
+  const warn=document.getElementById('dark-rate-warn');
+  if(!warn)return;
+  const diff=Math.abs(total-100);
+  if(diff<0.01){warn.textContent='✅ 合計 100%';warn.style.color='var(--green)';}
+  else{warn.textContent=`⚠️ 合計 ${total.toFixed(1)}%（100%になるように調整してください）`;warn.style.color='var(--red)';}
+}
+function doDarkGacha(n){
+  // sync rates from inputs
+  DARK_RARITY_ORDER.forEach(r=>{
+    const el=document.getElementById('dark-rate-'+r);
+    if(el)state.darkRates[r]=parseFloat(el.value)||0;
+  });
+  // get valid items per rarity
+  const pool={};
+  DARK_RARITY_ORDER.forEach(r=>{
+    pool[r]=state.darkItems[r].filter(v=>v.trim());
+  });
+  // 有効なアイテムが存在するレアリティが1つ以上あるかチェック
+  const totalItems=DARK_RARITY_ORDER.reduce((s,r)=>s+pool[r].length,0);
+  if(totalItems===0){
+    const warn=document.getElementById('dark-rate-warn');
+    if(warn){warn.textContent='⚠️ アイテムを1つ以上設定してからガチャを引いてください';warn.style.color='var(--red)';}
+    return;
+  }
+  // 確率が設定されているが対応アイテムがないレアリティは確率を再分配
+  let totalRate=DARK_RARITY_ORDER.reduce((s,r)=>s+state.darkRates[r],0);
+  // draw
+  const results=[];
+  for(let i=0;i<n;i++){
+    const rand=Math.random()*100;
+    let cum=0,picked=null;
+    for(const r of DARK_RARITY_ORDER){
+      cum+=state.darkRates[r];
+      if(rand<cum){picked=r;break;}
+    }
+    if(!picked)picked='N';
+    // アイテムが空のレアリティが当選した場合、有効アイテムのあるレアリティから再抽選
+    if(!pool[picked]||!pool[picked].length){
+      const validRars=DARK_RARITY_ORDER.filter(r=>pool[r]&&pool[r].length>0);
+      if(validRars.length>0)picked=validRars[Math.floor(Math.random()*validRars.length)];
+    }
+    const items=pool[picked]||[];
+    const item=items.length?items[Math.floor(Math.random()*items.length)]:picked;
+    results.push({rar:picked,item});
+  }
+  // aggregate duplicates
+  const agg={};
+  results.forEach(({rar,item})=>{
+    const key=`${rar}__${item}`;
+    if(!agg[key])agg[key]={rar,item,count:0};
+    agg[key].count++;
+  });
+  const sorted=Object.values(agg).sort((a,b)=>DARK_RARITY_ORDER.indexOf(b.rar)-DARK_RARITY_ORDER.indexOf(a.rar));
+  // display result
+  const resultCard=document.getElementById('dark-result-card');
+  const grid=document.getElementById('dark-result-grid');
+  const summary=document.getElementById('dark-result-summary');
+  resultCard.style.display='block';
+  summary.textContent=`${n}回`;
+  grid.innerHTML='';
+  sorted.forEach(({rar,item,count})=>{
+    const card=document.createElement('div');
+    card.className='dark-result-card';
+    card.style.animation='popIn .3s cubic-bezier(.34,1.56,.64,1)';
+    card.innerHTML=`<span class="dark-result-rarity" style="background:${DARK_RARITY_COLORS[rar]}">${esc(rar)}</span><span class="dark-result-name">${esc(item)}</span>${count>1?`<span class="dark-result-count">×${count}</span>`:''}`;
+    grid.appendChild(card);
+  });
+  // add to history
+  const histCard=document.getElementById('dark-history-card');
+  const histList=document.getElementById('dark-history-list');
+  histCard.style.display='block';
+  state.darkHistory.unshift({n,results:sorted,time:new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})});
+  histList.innerHTML=state.darkHistory.slice(0,10).map(h=>`<div class="dark-hist-item"><div class="dark-hist-meta"><span>${h.time}</span><span>${h.n}回</span></div><div class="dark-hist-tags">${h.results.map(r=>`<span class="dark-hist-tag" style="background:${DARK_RARITY_COLORS[r.rar]}">${esc(r.item)}${r.count>1?`×${r.count}`:''}</span>`).join('')}</div></div>`).join('');
+}
+function doDarkGachaCustom(){
+  const n=parseInt(document.getElementById('dark-custom-num').value)||1;
+  doDarkGacha(Math.min(n,5000));
+}
+function clearDarkHistory(){
+  showConfirm('ガチャ履歴をクリアしますか？',()=>{
+    state.darkHistory=[];
+    document.getElementById('dark-history-card').style.display='none';
+    document.getElementById('dark-result-card').style.display='none';
+  });
+}
+
 // ===== INIT =====
 buildPresets();
 initTabs();
@@ -880,6 +1227,7 @@ buildStar();
 buildMBTI();
 rebuildGifts();
 addCounter('入室耐久',100);
+buildDarkSettings();
 switchTab('pref');
 </script>
 </body>
